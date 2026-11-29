@@ -201,9 +201,12 @@
   .grow-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:stretch}
   .tree-card{position:relative;background:var(--pine);border-radius:28px;overflow:hidden;min-height:520px;display:flex;flex-direction:column;color:#fff}
   .tree-stage{position:relative;flex:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .tree-stage svg{position:absolute;inset:0;width:100%;height:100%}
+  .stage-imgs{position:absolute;inset:0;overflow:hidden}
+  .stage-imgs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.12);transition:opacity 1.1s ease,transform 7s ease-out}
+  .stage-imgs img.on{opacity:1;transform:scale(1)}
+  .stage-imgs::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,42,38,.45),transparent 30%,transparent 70%,rgba(15,42,38,.55));pointer-events:none}
   .tree-stage:focus-visible{outline:3px solid var(--chinar);outline-offset:-6px;border-radius:28px}
-  .tap-hint{position:absolute;left:50%;top:22px;transform:translateX(-50%);background:rgba(255,255,255,.1);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.15);padding:8px 16px;border-radius:999px;font-size:.85rem;white-space:nowrap;animation:pulse 2s ease-in-out infinite}
+  .tap-hint{z-index:2;position:absolute;left:50%;top:22px;transform:translateX(-50%);background:rgba(255,255,255,.1);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.15);padding:8px 16px;border-radius:999px;font-size:.85rem;white-space:nowrap;animation:pulse 2s ease-in-out infinite}
   @keyframes pulse{50%{transform:translateX(-50%) scale(1.05)}}
   .tree-info{padding:22px 28px 26px;background:linear-gradient(0deg,rgba(0,0,0,.25),transparent);display:flex;gap:18px;align-items:flex-end;justify-content:space-between}
   .tree-info h3{font-size:1.5rem;font-weight:900;color:var(--chinar)}
@@ -211,8 +214,6 @@
   .dots{display:flex;gap:6px;flex:0 0 auto}
   .dots span{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.2);transition:background .3s}
   .dots span.on{background:var(--chinar)}
-  .trunk,.branch{fill:none;stroke:#5a3a22;stroke-linecap:round;transition:stroke-dashoffset 1.1s cubic-bezier(.6,0,.2,1)}
-  .lf{transform-box:fill-box;transform-origin:center;transition:transform .6s cubic-bezier(.3,1.6,.5,1),fill 1.2s ease}
   .mission{background:var(--white);border-radius:28px;padding:34px;display:flex;flex-direction:column;gap:22px;box-shadow:0 20px 50px rgba(15,42,38,.08)}
   .mission h3{font-size:1.7rem;font-weight:900;color:var(--pine)}
   .bar{height:16px;border-radius:999px;background:#ece5d6;overflow:hidden}
@@ -227,9 +228,14 @@
   .hill-head h3{font-size:1.5rem;font-weight:900}
   .hill-head p{color:#a9bbb4;font-size:.92rem}
   .hill-count{font-family:Archivo;font-weight:900;color:var(--chinar);font-size:1.1rem}
-  #hill{display:block;width:100%;height:auto;cursor:crosshair;touch-action:manipulation}
-  .sap{transform-box:fill-box;transform-origin:50% 100%;animation:grow 1.4s cubic-bezier(.3,1.4,.5,1) both}
-  @keyframes grow{from{transform:scale(0)}to{transform:scale(1)}}
+  #hill{position:relative;display:block;width:100%;aspect-ratio:1200/440;margin-top:18px;background:url("https://images.unsplash.com/photo-1771761597326-a1a418653554?w=2000&q=72&auto=format&fit=crop") center 88%/cover;cursor:crosshair;touch-action:manipulation;overflow:hidden}
+  #hillTrees{position:absolute;inset:0}
+  .ptree{position:absolute;width:auto;transform:translate(-50%,-100%);transform-origin:50% 100%;filter:brightness(.62) saturate(1.35) contrast(1.15);pointer-events:none;user-select:none}
+  .ptree.fresh{animation:ptgrow 1.3s cubic-bezier(.3,1.4,.5,1) both}
+  @keyframes ptgrow{from{transform:translate(-50%,-100%) scale(0)}to{transform:translate(-50%,-100%) scale(1)}}
+  .pplus{position:absolute;transform:translate(-50%,-100%);font:900 1.6rem Archivo,sans-serif;color:var(--chinar);text-shadow:0 2px 8px rgba(0,0,0,.5);animation:pup 1.3s ease-out forwards;pointer-events:none}
+  @keyframes pup{to{opacity:0;margin-top:-50px}}
+  @media (max-width:640px){#hill{aspect-ratio:4/3}}
   .plus{font-family:Archivo;font-weight:900;fill:var(--chinar);animation:up 1.2s ease-out forwards}
   @keyframes up{to{transform:translateY(-40px);opacity:0}}
   .btn-sm{padding:11px 20px;font-size:.92rem}
@@ -352,21 +358,20 @@
     <div class="sec-head reveal">
       <div class="eyebrow">Mission: one million trees</div>
       <h2>Every chinar starts as a seed.</h2>
-      <p>Tap the tree to grow it, from a seed to a full autumn chinar. Then plant your own on the hillside below.</p>
+      <p>Tap the picture to grow it, from a seed to a chinar in autumn. Then plant your own on the meadow below.</p>
     </div>
     <div class="grow-grid">
       <div class="tree-card reveal">
         <div class="tree-stage" id="treeStage" role="button" tabindex="0" aria-label="Grow the chinar tree. Press to advance a stage.">
           <span class="tap-hint" id="tapHint">Tap the tree to grow it</span>
-          <svg id="treeSvg" viewBox="0 0 400 420" aria-hidden="true">
-            <defs><radialGradient id="glow" cx="50%" cy="60%" r="50%"><stop offset="0" stop-color="#F2A65A" stop-opacity=".22"/><stop offset="1" stop-color="#F2A65A" stop-opacity="0"/></radialGradient></defs>
-            <circle cx="200" cy="230" r="190" fill="url(#glow)" id="treeGlow" opacity="0" style="transition:opacity 1.2s"/>
-            <ellipse cx="200" cy="392" rx="150" ry="16" fill="#0a1f1b"/>
-            <path d="M120 392 Q200 360 280 392Z" fill="#3b2a1d"/>
-            <ellipse id="seed" cx="200" cy="380" rx="9" ry="6" fill="#8a5a32" style="transition:opacity .5s"/>
-            <g id="treeBody"></g>
-            <g id="crown"></g>
-          </svg>
+          <div class="stage-imgs" id="stageImgs">
+            <img src="https://images.unsplash.com/photo-1615671524775-85bd1c1d9cd3?w=1100&q=72&auto=format&fit=crop" alt="Seeds in an open palm" class="on" decoding="async">
+            <img src="https://images.unsplash.com/photo-1712342109846-a8fcb1c883ba?w=1100&q=72&auto=format&fit=crop" alt="A green sprout pushing through dark soil" class="" decoding="async">
+            <img src="https://images.unsplash.com/photo-1625758476104-f2ed6c81248f?w=1100&q=72&auto=format&fit=crop" alt="A hand planting a young sapling" class="" loading="lazy" decoding="async">
+            <img src="https://images.unsplash.com/photo-1762616869388-31e521828dfc?w=1100&q=72&auto=format&fit=crop" alt="A young tree in a meadow at sunrise" class="" loading="lazy" decoding="async">
+            <img src="https://images.unsplash.com/photo-1787304441118-a12bf682271f?w=1100&q=72&auto=format&fit=crop" alt="A full-grown tree standing alone in a golden meadow" class="" loading="lazy" decoding="async">
+            <img src="https://images.unsplash.com/photo-1706287089018-419e45a3d677?w=1100&q=72&auto=format&fit=crop" alt="An avenue of chinar trees in autumn, leaves carpeting the ground" class="" loading="lazy" decoding="async">
+          </div>
         </div>
         <div class="tree-info">
           <div><h3 id="stTitle">A seed</h3><p id="stText">Every campaign starts small: one seed, one volunteer, one street.</p></div>
@@ -393,17 +398,15 @@
     </div>
     <div class="hill-wrap reveal">
       <div class="hill-head">
-        <div><h3>Plant one on the hillside</h3><p>Tap anywhere on the slope to plant a chinar.</p></div>
+        <div><h3>Plant one on the hillside</h3><p>Tap anywhere on the meadow to plant a tree.</p></div>
         <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
           <span class="hill-count" id="hillCount" aria-live="polite">You planted 0 trees</span>
           <button class="btn btn-primary btn-sm" id="plantBtn" type="button">Plant a tree</button>
         </div>
       </div>
-      <svg id="hill" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A hillside where you can plant trees">
-        <path d="M0 210 C 200 150, 380 230, 600 170 S 1000 120, 1200 190 L1200 320 L0 320Z" fill="#245247" opacity=".55"/>
-        <path id="hillPath" d="M0 250 C 220 200, 420 280, 640 230 S 1020 190, 1200 240 L1200 320 L0 320Z" fill="#2f6b4f"/>
-        <g id="hillTrees"></g>
-      </svg>
+      <div id="hill" role="img" aria-label="A Kashmir meadow with pine forests where you can plant trees">
+        <div id="hillTrees"></div>
+      </div>
     </div>
   </div>
 </section>
@@ -741,7 +744,7 @@
 <footer>
   <div class="wrap">
     <span>© <span id="yr">2026</span> Dr Touseef Bhatt · Greener Kashmir, Stronger Tomorrow</span>
-    <span style="opacity:.7">Scenery photos: <a href="https://unsplash.com/@khanowais44" target="_blank" rel="noopener">@khanowais44</a>, <a href="https://unsplash.com/@vatsal_mandavia" target="_blank" rel="noopener">@vatsal_mandavia</a>, <a href="https://unsplash.com/@kasturi09" target="_blank" rel="noopener">@kasturi09</a> on Unsplash</span>
+    <span style="opacity:.7">Scenery photos: <a href="https://unsplash.com/@khanowais44" target="_blank" rel="noopener">@khanowais44</a>, <a href="https://unsplash.com/@vatsal_mandavia" target="_blank" rel="noopener">@vatsal_mandavia</a>, <a href="https://unsplash.com/@kasturi09" target="_blank" rel="noopener">@kasturi09</a> and other photographers on Unsplash</span>
     <span><a href="#top">Back to top ↑</a></span>
   </div>
 </footer>
@@ -772,51 +775,23 @@
       el.innerHTML=`<svg viewBox="0 0 32 32" style="animation-duration:${2+Math.random()*2}s"><path fill="${cols[i%4]}" d="${LEAF}"/></svg>`;fall.appendChild(el)}}
   // ===== grow a chinar =====
   (function(){
-    const NS='http://www.w3.org/2000/svg',body=document.getElementById('treeBody'),crown=document.getElementById('crown'),seed=document.getElementById('seed'),glow=document.getElementById('treeGlow');
     const stages=[
       ['A seed','Every campaign starts small: one seed, one volunteer, one street.'],
       ['A sprout','With care and water, the first leaves push through the soil.'],
       ['A sapling','Saplings need protection from grazing and neglect. This is where volunteers matter most.'],
       ['A young tree','After a few years it starts giving back: shade, cleaner air, a home for birds.'],
-      ['A full chinar','Kashmir’s iconic tree can live for centuries. This is what 100,000 trees are becoming.'],
+      ['A full-grown tree','A healthy tree can stand for generations. This is what 100,000 trees are becoming.'],
       ['Autumn in the Valley','Golden chinar leaves fall across the Valley each autumn. Now help plant the next million.']];
     const dots=document.getElementById('dots');stages.forEach(()=>dots.appendChild(document.createElement('span')));
-    const mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
-    // trunk + branches with draw-on animation
-    const parts=[
-      {d:'M200 384 C 198 330, 204 280, 200 210',w:18,st:2},
-      {d:'M200 300 C 175 280, 150 270, 120 240',w:8,st:3},
-      {d:'M201 280 C 230 262, 258 250, 285 215',w:8,st:3},
-      {d:'M200 230 C 190 190, 170 170, 150 140',w:6,st:4},
-      {d:'M200 225 C 214 185, 236 165, 258 130',w:6,st:4},
-      {d:'M200 215 C 201 180, 199 150, 200 105',w:7,st:4}];
-    const sprout=mk('path',{d:'M200 384 C 200 372, 199 362, 200 352',class:'trunk','stroke-width':4,stroke:'#4f8a4a'});body.appendChild(sprout);
-    const sl1=mk('path',{d:LEAF,class:'lf',fill:'#6fae5c',transform:'translate(178 336) scale(.7)'}),sl2=mk('path',{d:LEAF,class:'lf',fill:'#6fae5c',transform:'translate(200 330) scale(.7)'});
-    body.append(sl1,sl2);
-    const paths=parts.map(p=>{const e=mk('path',{d:p.d,class:p.w>10?'trunk':'branch','stroke-width':p.w});body.appendChild(e);const L=e.getTotalLength();e.style.strokeDasharray=L;e.style.strokeDashoffset=L;e._st=p.st;return e});
-    // crown leaves
-    const leaves=[];let rnd=7;const r=()=>{rnd=(rnd*9301+49297)%233280;return rnd/233280};
-    for(let i=0;i<120;i++){const a=r()*Math.PI*2,rr=Math.sqrt(r());const cx=200+Math.cos(a)*rr*150,cy=170+Math.sin(a)*rr*105;const sc=.55+r()*.6;
-      const g=mk('g',{transform:`translate(${cx-16*sc} ${cy-16*sc}) scale(${sc}) rotate(${r()*360} 16 16)`});
-      const l=mk('path',{d:LEAF,class:'lf',fill:'#5f9e52'});l.style.transform='scale(0)';l._k=r();g.appendChild(l);crown.appendChild(g);leaves.push(l)}
+    const imgs=[...document.querySelectorAll('#stageImgs img')];
     let stage=0;
     function render(){
       document.getElementById('stTitle').textContent=stages[stage][0];document.getElementById('stText').textContent=stages[stage][1];
       [...dots.children].forEach((d,i)=>d.classList.toggle('on',i<=stage));
-      seed.style.opacity=stage===0?1:0;
-      const sp=stage===1;sprout.style.opacity=stage>=1?1:0;sl1.style.transform=sl2.style.transform=sp?'':'scale(0)';
-      if(stage>=2)sprout.style.opacity=0;
-      paths.forEach(p=>p.style.strokeDashoffset=stage>=p._st?0:p.getTotalLength());
-      const shown=stage<2?0:stage===2?.12:stage===3?.5:1;
-      leaves.forEach(l=>{const on=l._k<shown;l.style.transform=on?'scale(1)':'scale(0)';l.style.transitionDelay=on?(l._k*0.6)+'s':'0s';
-        l.style.fill=stage>=5?(l._k<.33?'#F2A65A':l._k<.66?'#e07b39':'#c9562c'):stage===4?(l._k<.15?'#d9a03a':'#4f8f48'):'#5f9e52'});
-      glow.style.opacity=stage>=5?1:0;
-      if(stage>=5&&!RM)dropLeaves();
-      document.getElementById('tapHint').textContent=stage>=5?'Tap to plant another':'Tap the tree to grow it';
+      imgs.forEach((im,i)=>im.classList.toggle('on',i===stage));
+      const nx=imgs[stage+1];if(nx)nx.loading='eager';
+      document.getElementById('tapHint').textContent=stage>=5?'Tap to start again':'Tap to grow it';
     }
-    function dropLeaves(){const svg=document.getElementById('treeSvg');for(let i=0;i<8;i++){const x=80+Math.random()*240,y=120+Math.random()*120;
-      const g=mk('path',{d:LEAF,fill:['#F2A65A','#e07b39','#c9562c'][i%3],transform:`translate(${x} ${y}) scale(.6)`});svg.appendChild(g);
-      g.animate([{transform:`translate(${x}px,${y}px) scale(.6) rotate(0deg)`,opacity:1},{transform:`translate(${x+(Math.random()*80-40)}px,385px) scale(.6) rotate(${300+Math.random()*200}deg)`,opacity:.0}],{duration:2600+Math.random()*1500,delay:i*180,easing:'ease-in',fill:'forwards'}).onfinish=()=>g.remove()}}
     const st=document.getElementById('treeStage');
     const adv=()=>{stage=stage>=5?0:stage+1;render()};
     st.addEventListener('click',adv);st.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();adv()}});
@@ -827,27 +802,15 @@
   new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){bar.style.width='10%';o.disconnect()}}),{threshold:.5}).observe(bar);
   // ===== hillside planting =====
   (function(){
-    const NS='http://www.w3.org/2000/svg',svg=document.getElementById('hill'),g=document.getElementById('hillTrees'),hp=document.getElementById('hillPath');
-    const L=hp.getTotalLength();const top=[];for(let i=0;i<=L;i+=4){const p=hp.getPointAtLength(i);if(p.y<300&&p.x>0&&p.x<1200)top.push(p)}
-    const yAt=x=>{let b=top[0];for(const p of top)if(Math.abs(p.x-x)<Math.abs(b.x-x))b=p;return b.y};
-    let mine=0;const cnt=document.getElementById('hillCount');
-    function tree(x,depth,fresh){const y=yAt(x)+depth;const s=.55+Math.random()*.5+(depth/90);
-      const t=document.createElementNS(NS,'g');t.setAttribute('transform',`translate(${x} ${y}) scale(${s})`);
-      const inner=document.createElementNS(NS,'g');inner.setAttribute('class','sap');inner.style.animationDelay=fresh?'0s':(Math.random()*1.2)+'s';
-      const c=['#F2A65A','#e07b39','#c9562c','#d9a03a','#4f8f48'];
-      inner.innerHTML=`<path d="M0 0 L0 -38" stroke="#4a3020" stroke-width="5" stroke-linecap="round"/>`+
-        [[0,-62,26],[-18,-50,18],[18,-50,18],[-10,-74,16],[12,-76,15]].map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="${q[2]}" fill="${c[(Math.floor(x)+i)%5]}" opacity=".95"/>`).join('');
-      t.appendChild(inner);
-      // keep depth order: nearer (larger depth) on top
-      const kids=[...g.children];const after=kids.find(k=>+k.dataset.d>depth);t.dataset.d=depth;g.insertBefore(t,after||null);
-      if(fresh){const pl=document.createElementNS(NS,'text');pl.setAttribute('x',x);pl.setAttribute('y',y-90);pl.setAttribute('text-anchor','middle');pl.setAttribute('class','plus');pl.setAttribute('font-size','26');pl.textContent='+1';g.appendChild(pl);setTimeout(()=>pl.remove(),1300)}
-      if(g.querySelectorAll('g[data-d]').length>90)g.querySelector('g[data-d]').remove()}
-    [120,260,410,700,860,1010,1120].forEach(x=>tree(x,8+Math.random()*30,false));
-    function plantAt(x,yClick){const base=yAt(x);const depth=Math.max(4,Math.min(60,(yClick||base+20)-base));tree(x,depth,true);mine++;
-      cnt.textContent=`You planted ${mine} tree${mine===1?'':'s'}`}
-    svg.addEventListener('click',e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());plantAt(Math.max(20,Math.min(1180,p.x)),p.y)});
-    document.getElementById('plantBtn').addEventListener('click',()=>{const r=svg.getBoundingClientRect(),m=svg.getScreenCTM().inverse(),pt=svg.createSVGPoint();
-      pt.x=r.left+20;pt.y=r.top;const a=pt.matrixTransform(m).x;pt.x=r.right-20;const b=pt.matrixTransform(m).x;plantAt(Math.max(20,a)+Math.random()*(Math.min(1180,b)-Math.max(20,a)))});
+    const box=document.getElementById('hill'),g=document.getElementById('hillTrees'),cnt=document.getElementById('hillCount');
+    const Y0=.68,Y1=.98;let mine=0;
+    function tree(xp,yp,fresh){const d=(yp-Y0)/(Y1-Y0);const im=document.createElement('img');im.src='images/pine.png';im.alt='';im.className='ptree'+(fresh?' fresh':'');
+      im.style.left=(xp*100)+'%';im.style.top=(yp*100)+'%';im.style.height=(14+d*34)+'%';im.style.zIndex=Math.round(yp*1000);g.appendChild(im);
+      if(fresh){const pl=document.createElement('span');pl.className='pplus';pl.textContent='+1';pl.style.left=(xp*100)+'%';pl.style.top=((yp-.16-d*.3)*100)+'%';pl.style.zIndex=2000;g.appendChild(pl);setTimeout(()=>pl.remove(),1300)}
+      const ts=g.querySelectorAll('.ptree');if(ts.length>90)ts[0].remove()}
+    function plant(xp,yp){tree(Math.min(.97,Math.max(.03,xp)),Math.min(Y1,Math.max(Y0,yp)),true);mine++;cnt.textContent=`You planted ${mine} tree${mine===1?'':'s'}`}
+    box.addEventListener('click',e=>{const r=box.getBoundingClientRect();plant((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)});
+    document.getElementById('plantBtn').addEventListener('click',()=>plant(.05+Math.random()*.9,Y0+Math.random()*(Y1-Y0)));
   })();
   // ===== join the movement =====
   const WA='919906524180'; // first number on his official banner
